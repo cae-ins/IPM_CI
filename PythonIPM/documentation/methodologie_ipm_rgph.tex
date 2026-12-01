@@ -1,11 +1,15 @@
 \documentclass[11pt,a4paper]{article}
 \input{preambule}
+\usepackage{draftwatermark}
+\SetWatermarkText{Pas à diffuser}
+\SetWatermarkScale{0.9}
+\SetWatermarkLightness{0.88}
 \renewcommand{\source}{RGPH 2021}
 
 \title{\bfseries L'indice de pauvreté multidimensionnelle de la Côte d'Ivoire\\[4pt]
-\large Méthodologie de calcul sur le RGPH 2021}
+\large Méthodologie de calcul sur le RGPH 2021\\[2pt]\normalsize Variante SU3, seuil de pauvreté $k = 40~\%$}
 \author{Pipeline \col{PythonIPM}}
-\date{Septembre 2026}
+\date{Novembre 2026}
 
 \begin{document}
 \maketitle
@@ -18,22 +22,25 @@ conventions de calcul, même chaîne de traitement. Ce qui change tient aux donn
 exhaustif de 28 millions d'individus, au questionnaire beaucoup plus court qu'une enquête ménages.
 Le document se concentre donc sur ce qui est propre au recensement : les indicateurs qu'il permet
 de mesurer et ceux qu'il interdit, les approximations retenues, la réconciliation avec la
-production Stata antérieure, et la variante harmonisée qui rend les deux sources comparables.
+production Stata antérieure, et la variante harmonisée qui rend les deux sources comparables. Il décrit la configuration retenue
+pour l'atelier de validation : l'Emploi est mesuré par la sous-utilisation de la main-d'œuvre (SU3)
+et le seuil de pauvreté multidimensionnelle est fixé à $k = 40~\%$.
 \end{abstract}
 
 \begin{retenir}[Les résultats en six lignes]
 \begin{itemize}
-  \item \textbf{38,8~\%} de la population ivoirienne vit dans un ménage multidimensionnellement
-        pauvre, soit 11,4 millions de personnes --- IC 95~\% : [38,4~\% ; 39,3~\%].
-  \item Ces personnes cumulent en moyenne \textbf{42,9~\%} des privations pondérées possibles.
-  \item L'indice qui combine les deux vaut $\ipm = \mathbf{0{,}1664}$, IC 95~\%
-        [0,1645 ; 0,1684].
-  \item Le milieu rural rassemble \textbf{84,7~\%} de la pauvreté pour 45,8~\% de la population ;
-        l'urbain en porte 5,7~\% pour 44,8~\% de la population.
-  \item L'écart entre régions va de 0,007 (Abidjan) à 0,365 (Bounkani), soit un rapport de
-        un à cinquante-trois.
-  \item Sur le socle commun avec l'EHCVM, les deux sources se rejoignent :
-        $\ipm = 0{,}2680$ au recensement contre $0{,}2737$ à l'enquête, soit 2~\% d'écart
+  \item \textbf{25,9~\%} de la population ivoirienne vit dans un ménage multidimensionnellement
+        pauvre au seuil $k = 40~\%$, soit 7,6 millions de personnes --- IC 95~\% :
+        [25,5~\% ; 26,2~\%].
+  \item Ces personnes cumulent en moyenne \textbf{50,1~\%} des privations pondérées possibles.
+  \item L'indice qui combine les deux vaut $\ipm = \mathbf{0{,}1296}$, IC 95~\%
+        [0,1278 ; 0,1314].
+  \item Le milieu rural rassemble \textbf{86,1~\%} de la pauvreté pour 45,8~\% de la population ;
+        l'urbain en porte 4,9~\% pour 44,8~\% de la population.
+  \item L'écart entre régions va de 0,004 (Abidjan) à 0,336 (Bounkani), soit un rapport de
+        un à quatre-vingt-deux.
+  \item Sur le socle commun avec l'EHCVM, les deux sources donnent
+        $\ipm = 0{,}2644$ au recensement contre $0{,}2401$ à l'enquête, soit 10~\% d'écart
         (section~\ref{sec:harmonise}).
 \end{itemize}
 \end{retenir}
@@ -58,7 +65,7 @@ l'IPM national y sont donc impossibles, un quatrième aussi, et deux autres ne p
 qu'approchés.
 
 \begin{retenir}[Le partage des rôles]
-L'EHCVM donne l'indice \emph{le plus complet} --- seize indicateurs, dont la santé et
+L'EHCVM donne l'indice \emph{le plus complet} --- dix-sept indicateurs, dont la santé et
 l'alimentation. Le RGPH donne l'indice \emph{le plus fin géographiquement} --- 519
 sous-préfectures et communes contre 442 sur un échantillon. Les deux ne se remplacent pas, ils se
 complètent.
@@ -164,7 +171,7 @@ tout son poids.
 \addlinespace
 Santé (0,25) & Mortalité dans le ménage & 0,2500 & 1,1~\% \\
 \addlinespace
-Emploi (0,25) & Chômage & 0,1250 & 5,9~\% \\
+Emploi (0,25) & Sous-utilisation de la main-d'œuvre (SU3) & 0,1250 & 26,3~\% \\
               & Emploi agricole de subsistance & 0,1250 & 46,0~\% \\
 \addlinespace
 Conditions de vie (0,25) & Électricité & 0,0417 & 11,5~\% \\
@@ -178,12 +185,19 @@ Conditions de vie (0,25) & Électricité & 0,0417 & 11,5~\% \\
 \end{center}
 
 \noindent « Privés » est la part de la \emph{population} vivant dans un ménage privé sur
-l'indicateur.
+l'indicateur. Le chômage BIT seul (5,9~\%) et les jeunes ni en emploi ni en études (NEET approché,
+30,9~\%) sont produits par le pipeline mais restent hors de l'indice : SU3 englobe le chômage BIT.
 
 \subsection{Ce que le recensement mesure comme l'enquête}
 
 Sept indicateurs sont transposés sans perte : fréquentation scolaire, alphabétisation, état civil,
-chômage, électricité, énergie de cuisson et logement. Seuls les codes de nomenclature changent.
+SU3, électricité, énergie de cuisson et logement. Seuls les codes de nomenclature changent.
+
+SU3 se lit directement dans le recensement : la variable de statut d'activité
+(\col{Statut\_OQPtbb}) porte déjà les critères du BIT, et SU3 regroupe deux de ses modalités, le
+chômeur et la main-d'œuvre potentielle (celui qui cherche sans être disponible, ou qui est
+disponible sans chercher). La définition est ainsi identique à celle de l'EHCVM, ce qui en fait un
+bon candidat pour la variante harmonisée.
 
 Un indicateur y gagne même en fidélité. La définition PNUD des biens d'équipement compte
 « radio, télévision, téléphone, ordinateur, charrette, vélo, moto ou réfrigérateur ». La section 12
@@ -234,8 +248,8 @@ ménage au cours des douze mois précédant le recensement. On retient le décè
 antérieur du RGPH 2021.
 
 \begin{attention}[Une privation rare, qui porte pourtant le quart du poids]
-Seuls \textbf{1,1~\%} des ménages sont privés sur cet indicateur, et il est seul dans sa dimension :
-son poids $w_j$ vaut 0,25. La dimension Santé ne contribue donc qu'à \textbf{1,6~\%} de \ipm{}
+Seuls \textbf{1,1~\%} de la population sont privés sur cet indicateur, et il est seul dans sa dimension :
+son poids $w_j$ vaut 0,25. La dimension Santé ne contribue donc qu'à \textbf{1,9~\%} de \ipm{}
 pour un poids nominal de 25~\%, et le score d'un ménage ne peut pratiquement pas dépasser 0,75.
 C'est la première raison pour laquelle l'IPM RGPH complet est structurellement plus bas que l'IPM
 EHCVM, et pourquoi les deux ne se comparent pas en niveau.
@@ -255,8 +269,11 @@ de l'EHCVM.
   \item \textbf{Matrice de privation $g^0$.} Le vecteur de seuils $z$ est appliqué aux situations
         brutes : une colonne 0/1 par indicateur, 1 = privé.
   \item \textbf{Pondération et score.} $c_i = \sum_j w_j\, g^0_{ij}$, entre 0 et 1.
-  \item \textbf{Censure au seuil $k = 1/3$.} Les privations des ménages non pauvres sont remises à
-        zéro, ce qui rend \ipm{} décomposable par indicateur.
+  \item \textbf{Censure au seuil $k = 40~\%$.} Un ménage est pauvre s'il cumule au moins 40~\% des
+        privations pondérées possibles ; les privations des ménages non pauvres sont remises à zéro,
+        ce qui rend \ipm{} décomposable par indicateur. Le seuil est un paramètre du pipeline
+        (\col{-{}-k33} pour 1/3, \col{-{}-k40} pour 40~\%) ; 40~\% est le choix retenu pour
+        l'atelier de validation. Les niveaux obtenus à deux seuils différents ne se comparent pas.
   \item \textbf{Indices.}
         \[
         H = \frac{\sum_i n_i \mathbf{1}(c_i \geq k)}{\sum_i n_i}, \qquad
@@ -278,15 +295,15 @@ section~\ref{sec:harmonise}.
 \toprule
 \textbf{Variante} & $H$ & $A$ & \ipm \\
 \midrule
-IPM national --- 4 dimensions, 13 indicateurs & 38,8~\% & 0,4287 & \textbf{0,1664} \\
-IPM international --- 3 dimensions, sans l'Emploi & 36,1~\% & 0,4301 & 0,1553 \\
-IPM harmonisé --- socle commun EHCVM/RGPH & 52,0~\% & 0,5157 & 0,2680 \\
+IPM national --- 4 dimensions, 13 indicateurs & 25,9~\% & 0,5010 & \textbf{0,1296} \\
+IPM international --- 3 dimensions, sans l'Emploi & 19,8~\% & 0,4896 & 0,0967 \\
+IPM harmonisé --- socle commun EHCVM/RGPH & 45,7~\% & 0,5781 & 0,2644 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent Sur l'IPM national, \textbf{20,7~\%} de la population est vulnérable ($0{,}2 \le c_i <
-1/3$) et \textbf{7,8~\%} en pauvreté sévère ($c_i \ge 0{,}5$).
+\noindent Sur l'IPM national, \textbf{38,0~\%} de la population est vulnérable ($0{,}2 \le c_i <
+k$) et \textbf{12,2~\%} en pauvreté sévère ($c_i \ge 0{,}5$).
 
 \subsection{Le milieu de résidence}
 
@@ -297,21 +314,21 @@ Le recensement distingue trois milieux là où l'enquête n'en code que deux.
 \toprule
 \textbf{Milieu} & \textbf{Part pop.} & $H$ & $A$ & \ipm & \textbf{Contribution} \\
 \midrule
-Urbain & 44,8~\% & 5,4~\% & 0,3943 & 0,0212 & 5,7~\% \\
-Semi-urbain & 9,4~\% & 41,0~\% & 0,4157 & 0,1705 & 9,7~\% \\
-Rural & 45,8~\% & 71,1~\% & 0,4328 & 0,3075 & \textbf{84,7~\%} \\
+Urbain & 44,8~\% & 3,0~\% & 0,4780 & 0,0142 & 4,9~\% \\
+Semi-urbain & 9,4~\% & 25,2~\% & 0,4917 & 0,1239 & 9,0~\% \\
+Rural & 45,8~\% & 48,4~\% & 0,5033 & 0,2435 & \textbf{86,1~\%} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-C'est le résultat le plus net du calcul. Le rural porte \textbf{84,7~\%} de la pauvreté
-multidimensionnelle pour 45,8~\% de la population ; l'urbain en porte 5,7~\% pour une part de
+C'est le résultat le plus net du calcul. Le rural porte \textbf{86,1~\%} de la pauvreté
+multidimensionnelle pour 45,8~\% de la population ; l'urbain en porte 4,9~\% pour une part de
 population presque identique. Le rapport des \ipm{} entre rural et urbain est de \textbf{un à
-quinze} (0,3075 contre 0,0212), contre un à trois dans l'EHCVM (0,4354 contre 0,1525) : le
+dix-sept} (0,2435 contre 0,0142), contre un à trois dans l'EHCVM (0,4088 contre 0,1261) : le
 recensement fait ressortir un contraste que l'échantillon lissait.
 
 Le semi-urbain, que l'enquête ne distingue pas, occupe une position intermédiaire cohérente --- et
-c'est le milieu où la \textbf{vulnérabilité} est la plus forte (34,2~\% contre 17,7~\% en urbain) :
+c'est le milieu où la \textbf{vulnérabilité} est la plus forte (53,9~\% contre 27,8~\% en urbain) :
 une population nombreuse y est juste sous le seuil.
 
 \subsection{Le territoire}
@@ -323,28 +340,28 @@ une population nombreuse y est juste sous le seuil.
 \textbf{Région} & \textbf{Part pop.} & $H$ & \ipm & \textbf{Contribution} \\
 \midrule
 \multicolumn{5}{@{}l}{\itshape Les cinq plus faibles} \\
-District autonome d'Abidjan & 21,5~\% & 1,8~\% & 0,0069 & 0,9~\% \\
-District autonome de Yamoussoukro & 1,4~\% & 18,7~\% & 0,0755 & 0,6~\% \\
-Sud-Comoé & 2,7~\% & 28,1~\% & 0,1181 & 1,9~\% \\
-Gbêkê & 4,6~\% & 30,2~\% & 0,1279 & 3,5~\% \\
-La Mé & 2,5~\% & 32,2~\% & 0,1324 & 2,0~\% \\
+District autonome d'Abidjan & 21,5~\% & 0,9~\% & 0,0041 & 0,7~\% \\
+District autonome de Yamoussoukro & 1,4~\% & 11,1~\% & 0,0543 & 0,6~\% \\
+Sud-Comoé & 2,7~\% & 18,7~\% & 0,0927 & 1,9~\% \\
+La Mé & 2,5~\% & 20,5~\% & 0,1001 & 1,9~\% \\
+Gbêkê & 4,6~\% & 20,8~\% & 0,1042 & 3,7~\% \\
 \addlinespace
 \multicolumn{5}{@{}l}{\itshape Les cinq plus élevées} \\
-Gbôklé & 1,6~\% & 65,1~\% & 0,2804 & 2,6~\% \\
-Béré & 1,7~\% & 66,9~\% & 0,2843 & 2,9~\% \\
-Bafing & 0,9~\% & 69,5~\% & 0,3139 & 1,7~\% \\
-Folon & 0,5~\% & 76,2~\% & 0,3275 & 1,0~\% \\
-Bounkani & 1,5~\% & 76,5~\% & 0,3654 & 3,2~\% \\
+Tonkpi & 4,7~\% & 42,2~\% & 0,2157 & 7,9~\% \\
+Gbôklé & 1,6~\% & 45,3~\% & 0,2255 & 2,7~\% \\
+Bafing & 0,9~\% & 50,9~\% & 0,2614 & 1,8~\% \\
+Folon & 0,5~\% & 51,5~\% & 0,2630 & 1,0~\% \\
+Bounkani & 1,5~\% & 62,5~\% & 0,3363 & 3,8~\% \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-L'écart va de 0,0069 à 0,3654, soit un rapport de \textbf{un à cinquante-trois}. Abidjan tire seule
+L'écart va de 0,0041 à 0,3363, soit un rapport de \textbf{un à quatre-vingt-deux}. Abidjan tire seule
 la moyenne nationale vers le bas : 21,5~\% de la population du pays, moins de 1~\% de sa pauvreté
 multidimensionnelle.
 
-À la maille du département, l'écart va d'Abidjan (\ipm{} = 0,0069) à Téhini (0,4191), et à celle de
-la sous-préfecture, du Plateau (0,0015) à Santa de Ouaninou (0,4752), où 92,6~\% de la population
+À la maille du département, l'écart va d'Abidjan (\ipm{} = 0,0041) à Téhini (0,3854), et à celle de
+la sous-préfecture, de Treichville (0,0010) à Gogo (0,4631), où 82,9~\% de la population
 est multidimensionnellement pauvre. C'est cette granularité qui justifie le calcul sur recensement.
 
 \subsection{La taille du ménage}
@@ -354,19 +371,20 @@ est multidimensionnellement pauvre. C'est cette granularité qui justifie le cal
 \toprule
 \textbf{Taille} & \textbf{Part pop.} & $H$ & \ipm & \textbf{Contribution} \\
 \midrule
-1-2 personnes & 8,4~\% & 20,9~\% & 0,0825 & 4,2~\% \\
-3-4 & 17,8~\% & 28,8~\% & 0,1187 & 12,7~\% \\
-5-6 & 22,3~\% & 34,9~\% & 0,1491 & 19,9~\% \\
-7-9 & 22,2~\% & 40,5~\% & 0,1747 & 23,3~\% \\
-10 et plus & 29,3~\% & 51,8~\% & 0,2266 & \textbf{39,9~\%} \\
+1-2 personnes & 8,4~\% & 9,2~\% & 0,0422 & 2,7~\% \\
+3-4 & 17,8~\% & 16,8~\% & 0,0810 & 11,1~\% \\
+5-6 & 22,3~\% & 22,6~\% & 0,1120 & 19,2~\% \\
+7-9 & 22,2~\% & 27,6~\% & 0,1388 & 23,8~\% \\
+10 et plus & 29,3~\% & 37,3~\% & 0,1909 & \textbf{43,1~\%} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 La relation est monotone et forte. Elle doit se lire avec précaution : un grand ménage a
-mécaniquement plus de chances de compter au moins un enfant non scolarisé ou au moins un chômeur,
-puisque plusieurs indicateurs sont formulés en « au moins un membre ». Une partie de la pente est
-donc un artefact de la définition, pas un fait sur les grands ménages.
+mécaniquement plus de chances de compter au moins un enfant non scolarisé ou au moins une personne
+en sous-utilisation de la main-d'œuvre, puisque plusieurs indicateurs sont formulés en « au moins
+un membre ». Une partie de la pente est donc un artefact de la définition, pas un fait sur les
+grands ménages.
 
 \subsection{Ce que pèse réellement chaque dimension}
 
@@ -375,28 +393,28 @@ donc un artefact de la définition, pas un fait sur les grands ménages.
 \toprule
 \textbf{Dimension} & \textbf{Poids nominal} & \textbf{Contribution à \ipm} \\
 \midrule
-Éducation & 25~\% & 40,6~\% \\
-Conditions de vie & 25~\% & 29,2~\% \\
-Emploi & 25~\% & 28,6~\% \\
-Santé & 25~\% & \textbf{1,6~\%} \\
+Éducation & 25~\% & 37,0~\% \\
+Emploi & 25~\% & 33,7~\% \\
+Conditions de vie & 25~\% & 27,4~\% \\
+Santé & 25~\% & \textbf{1,9~\%} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Les quatre indicateurs qui portent l'indice sont l'emploi agricole de subsistance (26,8~\%),
-l'alphabétisation (13,6~\%), l'année de scolarité (13,4~\%) et l'énergie de cuisson (9,5~\%). Le
-chômage (1,8~\%) et la mortalité (1,6~\%) n'y pèsent presque rien, alors qu'ils portent ensemble
-0,375 de poids nominal.
+Les quatre indicateurs qui portent l'indice sont l'emploi agricole de subsistance (23,4~\%),
+l'alphabétisation (11,9~\%), l'année de scolarité (11,4~\%) et SU3 (10,3~\%). La mortalité (1,9~\%)
+n'y pèse presque rien, alors qu'elle porte à elle seule 0,25 de poids nominal.
 
 \begin{attention}[L'emploi de subsistance domine l'indice]
-Cet indicateur est à la fois le \textbf{premier contributeur} à \ipm{} (26,8~\%) et celui qui repose
-sur l'\textbf{approximation la plus lâche} (section~\ref{sec:indicateurs}). Deux effets se
-conjuguent : la dimension Emploi ne compte que deux indicateurs, donc chacun pèse 0,125 ; et le
-chômage ne prive presque personne, laissant l'emploi de subsistance porter seul la dimension.
+Cet indicateur est à la fois le \textbf{premier contributeur} à \ipm{} (23,4~\%) et celui qui repose
+sur l'\textbf{approximation la plus lâche} (section~\ref{sec:indicateurs}). La dimension Emploi ne
+compte que deux indicateurs, donc chacun pèse 0,125. Depuis que SU3 remplace le chômage BIT, elle
+cesse d'être portée par le seul emploi de subsistance : SU3 touche 26,3~\% de la population et
+apporte 10,3~\% de l'indice, contre 1,8~\% pour le chômage BIT dans la version précédente.
 
-C'est le point à réexaminer en priorité. Si la substitution de « branche agricole $\times$
-indépendant ou aide familial » à « son propre champ » est jugée trop large, c'est plus du quart de
-l'indice qui se déplace.
+L'approximation de l'emploi de subsistance reste le point à réexaminer en priorité. Si la
+substitution de « branche agricole $\times$ indépendant ou aide familial » à « son propre champ »
+est jugée trop large, près du quart de l'indice se déplace.
 \end{attention}
 
 \section{Réconciliation avec la production Stata antérieure}
@@ -421,7 +439,7 @@ Fréquentation scolaire & 30,10~\% & 30,14~\% & 35,60~\% & version en 6-14 ans ;
   \emph{courant} dit 6-16, comme ici \\
 Année de scolarité & 63,05~\% & 63,15~\% & 63,17~\% & --- \\
 Alphabétisation & 30,10~\% & 33,15~\% & 70,43~\% & lecture de l'énoncé \\
-Chômage & 2,58~\% & 5,27~\% & 5,92~\% & tranche 16-35 contre 17-40 \\
+Chômage BIT (SU3 retenu : 26,26~\%) & 2,58~\% & 5,27~\% & 5,92~\% & tranche 16-35 contre 17-40 \\
 État civil & 9,65~\% & 9,73~\% & 15,22~\% & déclaration contre possession \\
 Électricité & 11,59~\% & --- & 11,5~\% & --- \\
 Eau potable & 14,43~\% & --- & 14,3~\% & --- \\
@@ -466,14 +484,16 @@ qui tranche.
     Stata mesure la déclaration et non la possession, et ne compte privés que « non déclaré » et
     « ne sait pas ». La lecture retenue (15,2~\%) est aussi la plus proche de l'EHCVM (26,3~\%).
 
-  \item[Chômage sur les 17-40 ans], énoncé du tableau national, contre 16-35 dans le programme
-    RGPH. La \emph{variable} de statut, elle, a été validée : \col{Statut\_OQPtbb} ne diffère de la
-    construction du programme --- les trois critères du BIT, sans emploi, en recherche, disponible
-    --- que sur 18\,910 individus sur 28 millions, soit 0,07~\%. L'autre variable de la base,
-    \col{Statut\_OQPtb}, donnerait 21,6~\% de ménages privés : elle n'intègre pas le reclassement
-    des personnes déclarées sans activité mais en réalité occupées, et n'est pas retenue.
+  \item[Sous-utilisation de la main-d'œuvre sur les 17-40 ans], énoncé du tableau national, contre
+    un chômage de 16-35 ans dans le programme RGPH. Le programme ne construit pas SU3 ; il est lu ici
+    sur la même variable de statut. La \emph{variable} de statut, elle, a été validée :
+    \col{Statut\_OQPtbb} ne diffère de la construction du programme --- les trois critères du BIT,
+    sans emploi, en recherche, disponible --- que sur 18\,910 individus sur 28 millions, soit
+    0,07~\%. L'autre variable de la base, \col{Statut\_OQPtb}, donnerait 21,6~\% de ménages privés
+    au chômage : elle n'intègre pas le reclassement des personnes déclarées sans activité mais en
+    réalité occupées, et n'est pas retenue.
 
-  \item[Emploi agricole de subsistance], absent de l'IPM RGPH officiel mais présent dans les seize
+  \item[Emploi agricole de subsistance], absent de l'IPM RGPH officiel mais présent dans les dix-sept
     indicateurs de l'EHCVM : il est donc calculé, par approximation.
 \end{description}
 
@@ -502,7 +522,7 @@ part entière --- et remplace les valeurs manquantes par une privation.
 Le pipeline suit le cadrage EHCVM : \textbf{quatre dimensions à 0,25}, l'état civil rangé dans
 l'Éducation, et un ménage dont aucune situation n'est renseignée compté non privé. Les
 $H = 0{,}100$ et $\ipm = 0{,}045$ de la sortie Stata ne se comparent donc pas aux
-$H = 0{,}388$ et $\ipm = 0{,}166$ produits ici.
+$H = 0{,}259$ et $\ipm = 0{,}130$ produits ici (SU3, seuil $k = 40~\%$).
 
 \section{La variante harmonisée : comparer les deux sources}
 \label{sec:harmonise}
@@ -522,31 +542,34 @@ de vie (6).
 \toprule
 & $H$ & $A$ & \ipm \\
 \midrule
-EHCVM 2021 & 53,5~\% & 0,5113 & \textbf{0,2737} \\
-RGPH 2021 & 52,0~\% & 0,5157 & \textbf{0,2680} \\
+EHCVM 2021 & 43,0~\% & 0,5578 & \textbf{0,2401} \\
+RGPH 2021 & 45,7~\% & 0,5781 & \textbf{0,2644} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\begin{retenir}[Le meilleur contrôle de cohérence disponible]
+\begin{retenir}[Un contrôle de cohérence, avec un écart à expliquer]
 À indicateurs identiques, une enquête par sondage de 12\,965 ménages et un recensement exhaustif de
 5,6 millions de ménages, collectés la même année par deux dispositifs différents, donnent
-\textbf{0,2737 et 0,2680} : \textbf{2~\% d'écart}. L'incidence diffère de 1,5 point, l'intensité de
-0,004.
+\textbf{0,2401 et 0,2644}, soit \textbf{10~\%} d'écart. L'incidence diffère de 2,7 points, l'intensité
+de 0,020. L'accord est moins serré qu'avec le chômage BIT, parce que SU3 se mesure très différemment
+sur les deux sources (voir ci-dessous).
 \end{retenir}
 
-La décomposition confirme l'accord indicateur par indicateur. Les contributions à \ipm{} se
-suivent de près : emploi de subsistance 23,3~\% contre 26,6~\%, année de scolarité 14,2~\% contre
-14,1~\%, alphabétisation 13,6~\% contre 14,5~\%, énergie de cuisson 10,1~\% contre 10,0~\%.
+La décomposition montre où l'accord tient. Les contributions à \ipm{} se suivent de près pour
+l'emploi de subsistance (24,2~\% contre 24,7~\%), l'année de scolarité (13,4~\% contre 12,7~\%),
+l'alphabétisation (12,9~\% contre 13,1~\%) et l'énergie de cuisson (9,5~\% contre 9,1~\%).
 
-Les deux seuls écarts notables sont ceux qu'on attend : la \textbf{toilette} (9,6~\% contre 7,5~\%),
-puisque le recensement ne mesure pas le partage des sanitaires, et l'\textbf{état civil} (7,2~\%
-contre 4,5~\%).
+Les écarts notables sont au nombre de trois. \textbf{SU3} : il prive 26,3~\% de la population au
+recensement contre 12,1~\% à l'enquête, et pèse 9,5~\% de l'indice contre 3,7~\%. \textbf{La
+toilette} (9,0~\% contre 7,0~\%), puisque le recensement ne mesure pas le partage des sanitaires.
+\textbf{L'état civil} (7,4~\% contre 4,3~\%).
 
 \begin{attention}[Ce que la variante harmonisée ne dit pas]
 Elle valide la \emph{cohérence} des deux sources, pas l'IPM national. Celui-ci reste l'indice à
-seize indicateurs de l'EHCVM ($\ipm = 0{,}2863$). La variante harmonisée sert au contrôle et à la
-comparaison ; elle n'a pas vocation à être publiée comme l'indice du pays.
+dix-sept indicateurs de l'EHCVM ($\ipm = 0{,}2598$). La variante harmonisée sert au contrôle et à la
+comparaison ; elle n'a pas vocation à être publiée comme l'indice du pays. L'écart sur SU3 mérite
+d'être instruit avec la DSSEE avant toute comparaison entre sources.
 \end{attention}
 
 \section{Le traitement des valeurs manquantes}
@@ -584,7 +607,7 @@ variables de désagrégation disponibles et le suffixe de tous les fichiers prod
 \textbf{Étape} & \textbf{Fichier} & \textbf{Sortie} \\
 \midrule
 01 & \col{01\_rgph\_preconstruction\_\dots} & situations brutes, 5\,616\,487 $\times$ 29 \\
-02 & \col{02\_construction\_\dots} & 13 indicateurs 0/1 \\
+02 & \col{02\_construction\_\dots} & 15 colonnes 0/1, dont 13 retenues dans l'indice \\
 03 & \col{03\_matrice\_privations\_\dots} & $w_j$, $g^0$ pondérée, score $c_i$ \\
 04 & \col{04\_matrice\_privations\_\dots} & censure au seuil $k$ \\
 05 & \col{05\_indices\_ipm} & $H$, $A$, \ipm{}, désagrégations, contributions \\
@@ -599,9 +622,9 @@ garantit que les deux IPM sont calculés par la même méthode, et non par deux 
 se ressemblent.
 
 \begin{verbatim}
-python pipeline/orchestrateur.py                  # les deux IPM
-python pipeline/orchestrateur.py --source rgph    # le RGPH seul
-python pipeline/orchestrateur.py --check          # les auto-contrôles
+python pipeline/orchestrateur.py --su3 --k40                # les deux IPM, configuration retenue
+python pipeline/orchestrateur.py --source rgph --su3 --k40  # le RGPH seul
+python pipeline/orchestrateur.py --check                    # les auto-contrôles
 \end{verbatim}
 
 L'étape 01 lit le fichier individus par morceaux de trois millions de lignes : vingt-huit millions
@@ -619,22 +642,26 @@ redonnent l'\ipm{} national.
 \begin{enumerate}
   \item \textbf{La dimension Santé ne tient qu'à un fil.} Un indicateur, une privation à 1,1~\%,
         une fenêtre de douze mois au lieu de cinq ans, et 27,1~\% d'âges au décès inconnus. Elle
-        porte 25~\% du poids nominal et 1,6~\% de l'indice
+        porte 25~\% du poids nominal et 1,9~\% de l'indice
         (section~\ref{sec:mortalite}).
   \item \textbf{L'emploi de subsistance domine l'indice} tout en reposant sur l'approximation la
-        plus lâche : 26,8~\% de \ipm{}.
+        plus lâche : 23,4~\% de \ipm{}.
   \item \textbf{L'année de scolarité est mesurée par le diplôme}, ce qui est juste en moyenne mais
         faux individuellement.
   \item \textbf{L'eau et la toilette perdent leur second critère}, ce qui abaisse mécaniquement les
         deux taux par rapport à l'enquête.
   \item \textbf{Le taux de privation de la toilette n'est pas réconcilié} avec la production
         antérieure (section~\ref{sec:stata}).
+  \item \textbf{SU3 se mesure différemment d'une source à l'autre} (26,3~\% au recensement, 12,1~\% à
+        l'enquête) : c'est le principal écart de la variante harmonisée
+        (section~\ref{sec:harmonise}).
   \item \textbf{Le sexe du chef de ménage n'est pas dans l'extrait}, ce qui prive d'une
         désagrégation disponible sur l'EHCVM.
   \item \textbf{Les intervalles de confiance ne mesurent pas une incertitude d'échantillonnage}
-        mais une dispersion entre zones de dénombrement. Dix-neuf sous-préfectures sur 519
-        dépassent un coefficient de variation de 20~\% et ne devraient pas être publiées telles
-        quelles.
+        mais une dispersion entre zones de dénombrement. Soixante-sept sous-préfectures sur 519
+        dépassent un coefficient de variation de 20~\% (le relèvement du seuil à 40~\% réduit le
+        nombre de pauvres sur lesquels repose chaque estimation) et ne devraient pas être publiées
+        telles quelles.
 \end{enumerate}
 
 \end{document}
