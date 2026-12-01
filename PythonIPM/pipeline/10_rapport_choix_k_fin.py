@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """Rapport : choix du seuil k entre 0,25 et 0,46 (EHCVM 2021 et ENEM 2025 SU3).
-Lit les deux CSV robustesse_k_fin_*, écrit sorties/docx/rapport_choix_k_fin_0.25_0.46.docx."""
+Lit les deux CSV robustesse_k_fin_*, écrit sorties/docx/rapport_choix_k_fin_0.25_0.60.docx."""
 import os, sys
 import pandas as pd
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/note-docx-sobre/scripts"))
 from docx_sobre import Note, pct, mil
 
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorties")
-eh = pd.read_csv(f"{RACINE}/csv/robustesse_k_fin_0.25_0.46_ehcvm2021_su3.csv")
-en = pd.read_csv(f"{RACINE}/csv/robustesse_k_fin_0.25_0.46_enem2025_su3.csv")
-OUT = f"{RACINE}/docx/rapport_choix_k_fin_0.25_0.46.docx"
+eh = pd.read_csv(f"{RACINE}/csv/robustesse_k_fin_0.25_0.60_ehcvm2021_su3.csv")
+en = pd.read_csv(f"{RACINE}/csv/robustesse_k_fin_0.25_0.60_enem2025_su3.csv")
+OUT = f"{RACINE}/docx/rapport_choix_k_fin_0.25_0.60.docx"
 CIBLE = 0.375
 vir = lambda x, d=2: f"{x:.{d}f}".replace(".", ",")
 ligne = lambda r: r.iloc[0]
@@ -64,13 +64,24 @@ def cv_figure():
     return chemin
 
 
+def premier_k_au_dessus(d, col, seuil=0.05):
+    s = d[d[col] >= seuil]
+    return None if s.empty else s.k.iloc[0]
+
+
+k5_eh, k5_en = premier_k_au_dessus(eh, "CV_M0"), premier_k_au_dessus(en, "CV_M0")
+ecart = (eh.H.values - en.H.values) * 100
+bandes_separees = [(r.H_bas > s.H_haut) or (s.H_bas > r.H_haut) for r, s in zip(eh.itertuples(), en.itertuples())]
+k_sep = next(k for i, k in enumerate(eh.k) if all(bandes_separees[i:]))
+
+
 def table(d):
     return [[vir(r.k), pct(r.H), pct(r.CV_H), pct(r.A), pct(r.M0), pct(r.CV_M0)] for r in d.itertuples()]
 
 
 n = Note(entete="Rapport. Choix du seuil de pauvreté k", pied="Cellule d'Analyse Économique. Usage interne")
 n.bandeau("République de Côte d'Ivoire", "Cellule d'Analyse Économique")
-n.titre_note("RAPPORT TECHNIQUE", "Sensibilité de l'IPM au seuil de pauvreté k, de 0,25 à 0,46, "
+n.titre_note("RAPPORT TECHNIQUE", "Sensibilité de l'IPM au seuil de pauvreté k, de 0,25 à 0,60, "
              "et choix du k au regard du coefficient de variation")
 n.bloc_identification([
     ("Objet", "Mesurer H, A et M0 pour chaque k de 0,25 à 0,46 (pas de 0,01) et choisir le seuil qui "
@@ -114,7 +125,7 @@ n.p("Le CV de H et de M0 croît avec k, car relever le seuil réduit le nombre d
     "repose l'estimation. Minimiser le CV conduit donc mécaniquement au k le plus bas, ce qui n'a de sens que "
     "sous la contrainte d'une cible sur H, objet de la section suivante.")
 
-n.titre("2. Résultats de k = 0,25 à k = 0,46", 1)
+n.titre("2. Résultats de k = 0,25 à k = 0,60", 1)
 n.p("Les deux tableaux donnent, pour chaque seuil, l'incidence, son CV, l'intensité, l'IPM et son CV. "
     "Les valeurs de H les plus proches de 37,5 % sont aux lignes correspondant aux seuils retenus en section 3.")
 ent = ["k", "H", "CV de H", "A", "M0", "CV de M0"]
@@ -122,19 +133,20 @@ w = [1.8, 2.6, 2.6, 2.6, 2.6, 2.6]
 n.tableau(ent, table(eh), widths=w, fs=9, legende="EHCVM 2021, variante SU3 : H, A, M0 et coefficients de variation selon k.")
 n.tableau(ent, table(en), widths=w, fs=9, legende="ENEM 2025, variante SU3 : H, A, M0 et coefficients de variation selon k.")
 n.p([("Lecture. ", True),
-     (f"De k = 0,25 à k = 0,46, H passe de {pct(eh.H.iloc[0])} à {pct(eh.H.iloc[-1])} dans l'EHCVM et de "
+     (f"De k = 0,25 à k = 0,60, H passe de {pct(eh.H.iloc[0])} à {pct(eh.H.iloc[-1])} dans l'EHCVM et de "
       f"{pct(en.H.iloc[0])} à {pct(en.H.iloc[-1])} dans l'ENEM. Le CV de M0 passe dans le même temps de "
       f"{pct(eh.CV_M0.iloc[0])} à {pct(eh.CV_M0.iloc[-1])} (EHCVM) et de {pct(en.CV_M0.iloc[0])} à "
-      f"{pct(en.CV_M0.iloc[-1])} (ENEM). Tous restent sous 5 %, donc la précision demeure bonne sur toute la plage. "
-      "L'ENEM est un peu moins précise que l'EHCVM, ce qui tient à sa taille d'échantillon plus faible.", False)])
+      f"{pct(en.CV_M0.iloc[-1])} (ENEM). Le CV de M0 dépasse 5 % à partir de k = {vir(k5_eh)} dans l'EHCVM et de k = {vir(k5_en)} dans l'ENEM : au-delà, "
+      "l'estimation reste utilisable mais perd en précision, surtout dans l'ENEM, moins précise que l'EHCVM en raison d'un échantillon plus petit.", False)])
 n.p("Les graphiques suivants visualisent ces résultats. La bande grisée figure l'intervalle de confiance à 95 %.")
 figure(courbes("h_k_fin", "H", "Incidence H", cible=CIBLE), "Incidence H selon le seuil k. La ligne pointillée marque la cible de 37,5 %.")
 figure(courbes("m0_k_fin", "M0", "IPM M0"), "IPM (M0) selon le seuil k.")
 figure(cv_figure(), "Coefficients de variation de H et de M0 selon le seuil k.")
-n.p("La courbe de l'ENEM se situe sous celle de l'EHCVM sur toute la plage, avec un écart de 2 à 10 points de H qui s'élargit quand k augmente. "
-    "Les bandes de confiance se chevauchent aux seuils bas puis se séparent de façon systématique à partir de k = 0,40 : à ces seuils, l'écart entre sources n'est plus explicable par le seul aléa d'échantillonnage. "
+n.p(f"La courbe de l'ENEM se situe sous celle de l'EHCVM sur toute la plage, avec un écart de {vir(ecart.min(),0)} à {vir(ecart.max(),0)} points de H. "
+    f"Les bandes de confiance se séparent de façon systématique à partir de k = {vir(k_sep)} : à ces seuils, l'écart entre sources n'est plus explicable par le seul aléa d'échantillonnage. "
     "La cible de 37,5 % est franchie vers k = 0,42 dans l'ENEM et entre k = 0,45 et k = 0,46 dans l'EHCVM. "
-    "Les CV croissent régulièrement avec k, sans rupture, ce qui confirme qu'aucun seuil de la plage ne dégrade brutalement la précision.")
+    f"Les CV croissent avec k et s'accélèrent aux seuils élevés : au-delà de k = 0,50, la rareté des ménages pauvres dégrade nettement la précision, "
+    f"jusqu'à {pct(en.CV_H.iloc[-1])} pour H dans l'ENEM à k = 0,60.")
 
 n.titre("3. Choix du seuil", 1)
 n.p("Deux critères se combinent : s'approcher de 37,5 % pour H, puis minimiser le CV.")
@@ -172,7 +184,7 @@ n.p("3. Décider si k = 1/3 reste publié en référence internationale à côt�
 n.p("4. Autoriser la vérification de la variante ENEM BIT avant intégration dans les publications.")
 
 n.titre("Note de sources et de méthode", 1)
-n.p("Les valeurs proviennent des fichiers robustesse_k_fin_0.25_0.46_ehcvm2021_su3.csv et robustesse_k_fin_0.25_0.46_enem2025_su3.csv "
+n.p("Les valeurs proviennent des fichiers robustesse_k_fin_0.25_0.60_ehcvm2021_su3.csv et robustesse_k_fin_0.25_0.60_enem2025_su3.csv "
     "(dossier sorties/csv), produits par la fonction d'estimation de l'étape 07 du pipeline (poids de population, variance par grappe). "
     "À k = 0,40, les valeurs recalculées recoupent les fichiers d'indices officiels de l'EHCVM SU3 (H 48,4 %, M0 26,0 %) et de l'ENEM SU3 (H 41,1 %, M0 20,8 %). Les deux sources utilisent le même indicateur de chômage (SU3), ce qui rend la comparaison homogène.")
 
